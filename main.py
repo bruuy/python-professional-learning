@@ -1,4 +1,6 @@
 from greetings.messages import farewell, greet, introduce
+from inventory.manager import Inventory
+from inventory.product import Product
 
 
 def main():
@@ -9,5 +11,14 @@ def main():
     print(goodbye)
     print(introduction)
 
-if __name__ == "__main__":
-    main()
+# buat obj
+laptop = Product("Laptop", 8000000, 10)
+mouse = Product("Mouse", 250000, 15)
+
+store = Inventory()
+# add obj
+store.add_product(laptop)
+store.add_product(mouse)
+
+# coba tampilkan
+store.view_products()
