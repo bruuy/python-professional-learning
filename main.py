@@ -19,6 +19,3 @@ store = Inventory()
 # add obj
 store.add_product(laptop)
 store.add_product(mouse)
-
-# coba tampilkan
-store.view_products()

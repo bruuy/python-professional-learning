@@ -11,4 +11,11 @@ class Inventory:
             return 
         
         for product in self.products:
-            product.display_info()
+            product.display_info() 
+
+    def find_product(self, name):
+        for product in self.products:
+            if product.name == name:
+                return product
+            
+        return None
