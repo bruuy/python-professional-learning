@@ -1,11 +1,5 @@
-def greet(name):
-    return f"Hello, {name}!"
+from greetings.messages import farewell, greet, introduce
 
-def farewell(name):
-    return f"Goodbye, {name}!"
-
-def introduce(name, role):
-    return f"My name is {name}, and I am learning {role}."
 
 def main():
     message = greet("Bruuy")
