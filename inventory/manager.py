@@ -28,5 +28,16 @@ class Inventory:
         if product is None:
             print("Product not found")
             return
-        
+
         self.products.remove(product)
+
+    def add_stock(self, name, amount) -> None:
+        product = self.find_product(name)
+        if product is None:
+            print("Product not found")
+            return
+
+        product.add_stock(amount)
+        
+        
+        

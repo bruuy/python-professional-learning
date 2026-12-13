@@ -20,6 +20,17 @@ class Product:
     def stock(self):
         return self._stock
 
+    def add_stock(self, amount) -> None:
+        valid_amount = isinstance(amount, (int, float)) and not isinstance(amount, bool)
+        # validasi nilai datanya
+        if valid_amount:
+            if amount <= 0:
+                raise ValueError("Value must be greater than 0")
+        
+            self._stock += amount
+        else:
+            raise TypeError("Amount must be an integer or float")
+
     def display_info(self):
         print(f"Name : {self.name}")
         print(f"Price : {self.price}")
