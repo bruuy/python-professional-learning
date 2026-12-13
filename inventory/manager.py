@@ -1,11 +1,14 @@
+from inventory.product import Product
+
+
 class Inventory:
     def __init__(self):
         self.products = []
 
-    def add_product(self, product): # menerima obj produk yang sudah dibuat
+    def add_product(self, product) -> None: # menerima obj produk yang sudah dibuat
         self.products.append(product) # tambahkan ke list pada attr products
 
-    def view_products(self):
+    def view_products(self) -> None:
         if not self.products:
             print("Inventory is empty")
             return 
@@ -13,9 +16,17 @@ class Inventory:
         for product in self.products:
             product.display_info() 
 
-    def find_product(self, name):
+    def find_product(self, name) -> Product | None:
         for product in self.products:
             if product.name == name:
                 return product
             
         return None
+
+    def remove_product(self, name) -> None:
+        product = self.find_product(name)
+        if product is None:
+            print("Product not found")
+            return
+        
+        self.products.remove(product)
