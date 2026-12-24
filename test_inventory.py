@@ -14,8 +14,22 @@ def laptop():
 
 @pytest.fixture
 def store_with_laptop(store, laptop):
+    # setup
     store.add_product(laptop)
-    return store
+
+    yield store # mengirim store keluar sampai fungsi selesai digunakan
+
+    # teardown
+    store.products.clear() # baris kode setelah fungsi selesai baik sukses maupun gagal
+
+@pytest.fixture
+def opened_file(tmp_path):
+    file_path = tmp_path / "example.text"
+    file = file_path.open("w+", encoding="utf-8")
+    try:
+        yield file
+    finally:
+        file.close()
 
 def test_add_product(store_with_laptop):
 
@@ -92,14 +106,25 @@ def test_product_invalid_price_type():
     with pytest.raises(TypeError):
         Product("Laptop", "8000000", 10)
 
-def test_product_add_stock(laptop): 
-    laptop.add_stock(5)
+@pytest.mark.parametrize(
+        "amount, expected",
+        [
+            (1, 11),
+            (3, 13),
+            (5, 15),
+        ]
+)
+def test_product_add_stock(laptop, amount, expected): 
+    laptop.add_stock(amount)
+    assert laptop.stock == expected
 
-    assert laptop.stock == 15
-
-def test_product_add_stock_invalid_amount(laptop):
+@pytest.mark.parametrize(
+        "amount",
+        [0, -1, -5]
+)
+def test_product_add_stock_invalid_amount(laptop, amount):
     with pytest.raises(ValueError):
-        laptop.add_stock(0)
+        laptop.add_stock(amount)
 
     assert laptop.stock == 10
 
@@ -157,3 +182,10 @@ def test_product_reduce_stock_to_zero(laptop):
     laptop.reduce_stock(10)
 
     assert laptop.stock == 0
+
+def test_file_write_read(opened_file):
+    opened_file.write("Belajar Python Backend")
+    opened_file.seek(0)
+    isi = opened_file.read()
+
+    assert isi == "Belajar Python Backend"
