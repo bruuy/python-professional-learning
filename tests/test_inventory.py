@@ -1,8 +1,7 @@
-from typing import TextIO, cast
+from typing import Any, TextIO, cast
 from unittest.mock import MagicMock, Mock
 
 import pytest
-
 from inventory.manager import Inventory
 from inventory.product import Product
 
@@ -87,7 +86,7 @@ def test_product_negative_stock() -> None:
 
 def test_product_invalid_stock_type() -> None:
     with pytest.raises(TypeError):
-        Product("Laptop", 8000000, cast(any, "10"))
+        Product("Laptop", 8000000, cast(Any, "10"))
 
 
 def test_product_invalid_price() -> None:
@@ -97,7 +96,7 @@ def test_product_invalid_price() -> None:
 
 def test_product_invalid_price_type() -> None:
     with pytest.raises(TypeError):
-        Product("Laptop", cast(any, "8000000"), 10)
+        Product("Laptop", cast(Any, "8000000"), 10)
 
 
 @pytest.mark.parametrize(
@@ -139,14 +138,14 @@ def test_product_reduce_stock_invalid_amount(laptop: Product) -> None:
 
 def test_product_reduce_stock_invalide_amount_type(laptop: Product) -> None:
     with pytest.raises(TypeError):
-        laptop.reduce_stock(cast(any, "3"))
+        laptop.reduce_stock(cast(Any, "3"))
 
     assert laptop.stock == 10
 
 
 def test_product_add_stock_invalide_amount_type(laptop: Product) -> None:
     with pytest.raises(TypeError):
-        laptop.add_stock(cast(any, "3"))
+        laptop.add_stock(cast(Any, "3"))
 
     assert laptop.stock == 10
 

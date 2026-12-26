@@ -33,7 +33,7 @@ class Inventory:
 
         self.products.remove(product)
 
-    def add_stock(self, name: str, amount: int | float) -> None:
+    def add_stock(self, name: str, amount: float) -> None:
         product = self.find_product(name)
         if product is None:
             print("Product not found")
@@ -41,7 +41,7 @@ class Inventory:
 
         product.add_stock(amount)
 
-    def reduce_stock(self, name: str, amount: int | float) -> None:
+    def reduce_stock(self, name: str, amount: float) -> None:
         product = self.find_product(name)
         if product is None:
             print("Product not found")
