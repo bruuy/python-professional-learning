@@ -9,11 +9,11 @@ class Product:
             if price <= 0 or stock < 0:
                 raise ValueError("Invalid product values")
             # jika datanya integer dan valid
-            self.name = name 
-            self.price = price 
+            self.name = name
+            self.price = price
             self._stock = stock
         else:
-            # jika datanya bukan integer    
+            # jika datanya bukan integer
             raise TypeError("Value must be valid type")
 
     @property
@@ -26,7 +26,7 @@ class Product:
         if valid_amount:
             if amount <= 0:
                 raise ValueError("Value must be greater than 0")
-        
+
             self._stock += amount
         else:
             raise TypeError("Amount must be an integer or float")
@@ -37,7 +37,7 @@ class Product:
         if valid_amount:
             if amount <= 0:
                 raise ValueError("Amount must be greater than 0")
-            
+
             if amount > self.stock:
                 raise ValueError("Insufficient stock")
 

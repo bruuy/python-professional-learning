@@ -9,3 +9,10 @@ __pycache__/
 .coverage
 .coverage.*
 htmlcov/
+
+# virtual environment
+.venv/
+
+# development tools
+.ruff_cache/
+.mypy_cache/

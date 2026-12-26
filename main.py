@@ -26,6 +26,6 @@ def main():
     store.reduce_stock("Laptop", 100)
     store.view_products()
 
+
 if __name__ == "__main__":
     main()
-    
