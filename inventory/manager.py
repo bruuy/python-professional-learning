@@ -2,10 +2,12 @@ from inventory.product import Product
 
 
 class Inventory:
-    def __init__(self):
-        self.products = []
+    def __init__(self) -> None:
+        self.products: list[Product] = []
 
-    def add_product(self, product) -> None:  # menerima obj produk yang sudah dibuat
+    def add_product(
+        self, product: Product
+    ) -> None:  # menerima obj produk yang sudah dibuat
         self.products.append(product)  # tambahkan ke list pada attr products
 
     def view_products(self) -> None:
@@ -16,14 +18,14 @@ class Inventory:
         for product in self.products:
             product.display_info()
 
-    def find_product(self, name) -> Product | None:
+    def find_product(self, name: str) -> Product | None:
         for product in self.products:
             if product.name == name:
                 return product
 
         return None
 
-    def remove_product(self, name) -> None:
+    def remove_product(self, name: str) -> None:
         product = self.find_product(name)
         if product is None:
             print("Product not found")
@@ -31,7 +33,7 @@ class Inventory:
 
         self.products.remove(product)
 
-    def add_stock(self, name, amount) -> None:
+    def add_stock(self, name: str, amount: int | float) -> None:
         product = self.find_product(name)
         if product is None:
             print("Product not found")
@@ -39,7 +41,7 @@ class Inventory:
 
         product.add_stock(amount)
 
-    def reduce_stock(self, name, amount) -> None:
+    def reduce_stock(self, name: str, amount: int | float) -> None:
         product = self.find_product(name)
         if product is None:
             print("Product not found")

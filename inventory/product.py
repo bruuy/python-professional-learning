@@ -1,5 +1,5 @@
 class Product:
-    def __init__(self, name, price, stock):
+    def __init__(self, name: str, price: int | float, stock: int | float) -> None:
         # validasi tipe datanya
         valid_name = isinstance(name, str)
         valid_price = isinstance(price, (int, float)) and not isinstance(price, bool)
@@ -17,10 +17,10 @@ class Product:
             raise TypeError("Value must be valid type")
 
     @property
-    def stock(self):
+    def stock(self) -> int | float:
         return self._stock
 
-    def add_stock(self, amount) -> None:
+    def add_stock(self, amount: int | float) -> None:
         valid_amount = isinstance(amount, (int, float)) and not isinstance(amount, bool)
         # validasi nilai datanya
         if valid_amount:
@@ -31,7 +31,7 @@ class Product:
         else:
             raise TypeError("Amount must be an integer or float")
 
-    def reduce_stock(self, amount) -> None:
+    def reduce_stock(self, amount: int | float) -> None:
         valid_amount = isinstance(amount, (int, float)) and not isinstance(amount, bool)
         # validasi nilainya
         if valid_amount:
@@ -45,7 +45,7 @@ class Product:
         else:
             raise TypeError("Amount must be an integer or float")
 
-    def display_info(self):
+    def display_info(self) -> None:
         print(f"Name : {self.name}")
         print(f"Price : {self.price}")
         print(f"Stock : {self.stock}")

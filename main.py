@@ -3,7 +3,7 @@ from inventory.manager import Inventory
 from inventory.product import Product
 
 
-def main():
+def main() -> None:
     message = greet("Bruuy")
     goodbye = farewell("Bruuy")
     introduction = introduce("Bruuy", "Python Backend Development")

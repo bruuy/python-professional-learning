@@ -1,38 +1,43 @@
+from typing import TextIO, cast
 from unittest.mock import MagicMock, Mock
 
 import pytest
 
+from inventory.manager import Inventory
 from inventory.product import Product
 
 
-def test_add_product(store_with_laptop):
+def test_add_product(store_with_laptop: Inventory) -> None:
 
     assert len(store_with_laptop.products) == 1
     assert store_with_laptop.products[0].name == "Laptop"
 
 
-def test_add_stock(store_with_laptop):
+def test_add_stock(store_with_laptop: Inventory) -> None:
     store_with_laptop.add_stock("Laptop", 5)
     found_product = store_with_laptop.find_product("Laptop")
 
+    assert found_product is not None
     assert found_product.stock == 15
 
 
-def test_reduce_stock_insufficient(store, laptop):  # error
+def test_reduce_stock_insufficient(store: Inventory, laptop: Product) -> None:  # error
     store.add_product(laptop)
 
     with pytest.raises(ValueError):
         store.reduce_stock("Laptop", 15)
 
 
-def test_reduce_stock(store, laptop):
+def test_reduce_stock(store: Inventory, laptop: Product) -> None:
     store.add_product(laptop)
     store.reduce_stock("Laptop", 3)
 
     assert store.products[0].stock == 7
 
 
-def test_reduce_stock_product_not_found(capsys, store):
+def test_reduce_stock_product_not_found(
+    capsys: pytest.CaptureFixture[str], store: Inventory
+) -> None:
     store.reduce_stock("Keyboard", 3)
 
     captured = capsys.readouterr()
@@ -40,7 +45,7 @@ def test_reduce_stock_product_not_found(capsys, store):
     assert captured.out.strip() == "Product not found"
 
 
-def test_remove_product(store, laptop):
+def test_remove_product(store: Inventory, laptop: Product) -> None:
     store.add_product(laptop)
     assert len(store.products) == 1
 
@@ -48,7 +53,9 @@ def test_remove_product(store, laptop):
     assert len(store.products) == 0
 
 
-def test_remove_product_not_found(capsys, store):
+def test_remove_product_not_found(
+    capsys: pytest.CaptureFixture[str], store: Inventory
+) -> None:
     store.remove_product("Laptop")
 
     captured = capsys.readouterr()
@@ -57,7 +64,7 @@ def test_remove_product_not_found(capsys, store):
     assert store.products == []
 
 
-def test_find_product(store, laptop):
+def test_find_product(store: Inventory, laptop: Product) -> None:
     store.add_product(laptop)
     assert len(store.products) == 1
 
@@ -65,7 +72,7 @@ def test_find_product(store, laptop):
     assert found_product is laptop
 
 
-def test_find_product_not_found(store, laptop):
+def test_find_product_not_found(store: Inventory, laptop: Product) -> None:
     store.add_product(laptop)
 
     found_product = store.find_product("Keyboard")
@@ -73,24 +80,24 @@ def test_find_product_not_found(store, laptop):
 
 
 # test yang berkaitan dengan produk
-def test_product_negative_stock():
+def test_product_negative_stock() -> None:
     with pytest.raises(ValueError):
         Product("Laptop", 8000000, -5)
 
 
-def test_product_invalid_stock_type():
+def test_product_invalid_stock_type() -> None:
     with pytest.raises(TypeError):
-        Product("Laptop", 8000000, "10")
+        Product("Laptop", 8000000, cast(any, "10"))
 
 
-def test_product_invalid_price():
+def test_product_invalid_price() -> None:
     with pytest.raises(ValueError):
         Product("Laptop", 0, 10)
 
 
-def test_product_invalid_price_type():
+def test_product_invalid_price_type() -> None:
     with pytest.raises(TypeError):
-        Product("Laptop", "8000000", 10)
+        Product("Laptop", cast(any, "8000000"), 10)
 
 
 @pytest.mark.parametrize(
@@ -101,26 +108,26 @@ def test_product_invalid_price_type():
         (5, 15),
     ],
 )
-def test_product_add_stock(laptop, amount, expected):
+def test_product_add_stock(laptop: Product, amount: int, expected: int) -> None:
     laptop.add_stock(amount)
     assert laptop.stock == expected
 
 
 @pytest.mark.parametrize("amount", [0, -1, -5])
-def test_product_add_stock_invalid_amount(laptop, amount):
+def test_product_add_stock_invalid_amount(laptop: Product, amount: int) -> None:
     with pytest.raises(ValueError):
         laptop.add_stock(amount)
 
     assert laptop.stock == 10
 
 
-def test_product_reduce_stock(laptop):
+def test_product_reduce_stock(laptop: Product) -> None:
     laptop.reduce_stock(3)
 
     assert laptop.stock == 7
 
 
-def test_product_reduce_stock_invalid_amount(laptop):
+def test_product_reduce_stock_invalid_amount(laptop: Product) -> None:
     with pytest.raises(ValueError):
         laptop.reduce_stock(0)
 
@@ -130,56 +137,56 @@ def test_product_reduce_stock_invalid_amount(laptop):
     assert laptop.stock == 10
 
 
-def test_product_reduce_stock_invalide_amount_type(laptop):
+def test_product_reduce_stock_invalide_amount_type(laptop: Product) -> None:
     with pytest.raises(TypeError):
-        laptop.reduce_stock("3")
+        laptop.reduce_stock(cast(any, "3"))
 
     assert laptop.stock == 10
 
 
-def test_product_add_stock_invalide_amount_type(laptop):
+def test_product_add_stock_invalide_amount_type(laptop: Product) -> None:
     with pytest.raises(TypeError):
-        laptop.add_stock("3")
+        laptop.add_stock(cast(any, "3"))
 
     assert laptop.stock == 10
 
 
-def test_product_add_stock_rejects_bool(laptop):
+def test_product_add_stock_rejects_bool(laptop: Product) -> None:
     with pytest.raises(TypeError):
         laptop.add_stock(True)
 
     assert laptop.stock == 10
 
 
-def test_product_reduce_stock_rejects_bool(laptop):
+def test_product_reduce_stock_rejects_bool(laptop: Product) -> None:
     with pytest.raises(TypeError):
         laptop.reduce_stock(True)
 
     assert laptop.stock == 10
 
 
-def test_product_rejects_bool_stock():
+def test_product_rejects_bool_stock() -> None:
     with pytest.raises(TypeError):
         Product("Laptop", 8000000, True)
 
 
-def test_product_rejects_bool_price():
+def test_product_rejects_bool_price() -> None:
     with pytest.raises(TypeError):
         Product("Laptop", True, 10)
 
 
-def test_product_allows_zero_stock():
+def test_product_allows_zero_stock() -> None:
     laptop = Product("Laptop", 8000000, 0)
     assert laptop.stock == 0
 
 
-def test_product_reduce_stock_to_zero(laptop):
+def test_product_reduce_stock_to_zero(laptop: Product) -> None:
     laptop.reduce_stock(10)
 
     assert laptop.stock == 0
 
 
-def test_file_write_read(opened_file):
+def test_file_write_read(opened_file: TextIO) -> None:
     opened_file.write("Belajar Python Backend")
     opened_file.seek(0)
     isi = opened_file.read()
@@ -187,36 +194,50 @@ def test_file_write_read(opened_file):
     assert isi == "Belajar Python Backend"
 
 
-def test_inventory_add_stock_calls_product(store, laptop):
-    laptop.add_stock = Mock()
+def test_inventory_add_stock_calls_product(
+    store: Inventory, laptop: Product, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mock_add_stock = Mock()
+
+    monkeypatch.setattr(laptop, "add_stock", mock_add_stock)
 
     store.add_product(laptop)
     store.add_stock("Laptop", 5)
 
-    laptop.add_stock.assert_called_once_with(5)
+    mock_add_stock.assert_called_once_with(5)
 
 
-def test_inventory_propagates_product_error(store, laptop):
-    laptop.add_stock = Mock(side_effect=RuntimeError("Product update failed"))
+def test_inventory_propagates_product_error(
+    store: Inventory, laptop: Product, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mock_add_stock = Mock(side_effect=RuntimeError("Product update failed"))
+
+    monkeypatch.setattr(laptop, "add_stock", mock_add_stock)
 
     store.add_product(laptop)
 
     with pytest.raises(RuntimeError, match="Product update failed"):
         store.add_stock("Laptop", 5)
 
-    laptop.add_stock.assert_called_once_with(5)
+    mock_add_stock.assert_called_once_with(5)
 
 
-def test_inventory_add_stock_with_mock(store, laptop):
-    store.find_product = Mock(return_value=laptop)
+def test_inventory_add_stock_with_mock(
+    store: Inventory, laptop: Product, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mock_find_product = Mock(return_value=laptop)
+
+    monkeypatch.setattr(store, "find_product", mock_find_product)
 
     store.add_stock("Laptop", 5)
     assert laptop.stock == 15
 
-    store.find_product.assert_called_once_with("Laptop")
+    mock_find_product.assert_called_once_with("Laptop")
 
 
-def test_view_product_with_magicmock(store, laptop, capsys):
+def test_view_product_with_magicmock(
+    store: Inventory, laptop: Product, capsys: pytest.CaptureFixture[str]
+) -> None:
     product = MagicMock()
     product.__iter__.return_value = [laptop]
 
@@ -230,12 +251,12 @@ def test_view_product_with_magicmock(store, laptop, capsys):
 
 
 def test_inventory_add_stock_with_monkeypatch(
-    store, laptop, monkeypatch
-):  # baca baik-baik kodenya
-    requested_names = []  # ini hanya label dengan list kosong awalnya
+    store: Inventory, laptop: Product, monkeypatch: pytest.MonkeyPatch
+) -> None:  # baca baik-baik kodenya
+    requested_names: list[str] = []  # ini hanya label dengan list kosong awalnya
 
     # ini fungsi baru
-    def fake_find_product(name):
+    def fake_find_product(name: str) -> Product:
         requested_names.append(name)  # disini list di isi
         return laptop  # obj dikembalikan untuk siapa? baca terus ke bawah nanti akan ketemu
 
@@ -254,14 +275,18 @@ def test_inventory_add_stock_with_monkeypatch(
     assert laptop.stock == 15
 
 
-def test_view_product_when_inventory_empty(store, capsys):
+def test_view_product_when_inventory_empty(
+    store: Inventory, capsys: pytest.CaptureFixture[str]
+) -> None:
     store.view_products()
     captured = capsys.readouterr()
 
     assert captured.out.strip() == "Inventory is empty"
 
 
-def test_add_stock_when_product_not_found(store, capsys):
+def test_add_stock_when_product_not_found(
+    store: Inventory, capsys: pytest.CaptureFixture[str]
+) -> None:
     store.add_stock("Laptop", 5)
 
     captured = capsys.readouterr()
