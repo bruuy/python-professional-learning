@@ -2,7 +2,10 @@
 name = "python-professional-learning"
 version = "0.1.0"
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "fastapi>=0.168.5",
+    "uvicorn[standard]>=0.58.0",
+]
 
 [dependency-groups]
 dev = [
