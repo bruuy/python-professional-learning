@@ -49,7 +49,3 @@ class Product:
         print(f"Name : {self.name}")
         print(f"Price : {self.price}")
         print(f"Stock : {self.stock}")
-
-if __name__ == "__main__":
-    x = Product(123 , 2, 0)
-    x.display_info()
