@@ -3,7 +3,10 @@ from pathlib import Path
 from typing import TextIO
 
 import pytest
+from fastapi.testclient import TestClient
 
+import api
+from api import app
 from inventory.manager import Inventory
 from inventory.product import Product
 
@@ -39,3 +42,17 @@ def opened_file(tmp_path: Path) -> Generator[TextIO, None, None]:
         yield file
     finally:
         file.close()
+
+
+@pytest.fixture
+def client(monkeypatch: pytest.MonkeyPatch) -> Generator[TestClient, None, None]:
+
+    test_store = Inventory()
+
+    test_store.add_product(Product("Laptop", 8000000, 10))
+    test_store.add_product(Product("Mouse", 250000, 15))
+
+    monkeypatch.setattr(api, "store", test_store)
+
+    with TestClient(app) as test_client:
+        yield test_client

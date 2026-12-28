@@ -20,7 +20,7 @@ class Inventory:
 
     def find_product(self, name: str) -> Product | None:
         for product in self.products:
-            if product.name == name:
+            if product.name.lower() == name.lower():
                 return product
 
         return None
@@ -48,3 +48,11 @@ class Inventory:
             return
 
         product.reduce_stock(amount)
+
+    def replace_product(self, name: str, replacement: Product) -> bool:
+        for index, product in enumerate(self.products):
+            if product.name.lower() == name.lower():
+                self.products[index] = replacement
+                return True
+
+        return False

@@ -20,6 +20,16 @@ class Product:
     def stock(self) -> int | float:
         return self._stock
 
+    @stock.setter
+    def stock(self, value: float) -> None:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise TypeError("Stock must be an integer or float")
+
+        if value < 0:
+            raise ValueError("Stock cannot be negative")
+
+        self._stock = value
+
     def add_stock(self, amount: float) -> None:
         valid_amount = isinstance(amount, (int, float)) and not isinstance(amount, bool)
         # validasi nilai datanya

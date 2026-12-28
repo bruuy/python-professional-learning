@@ -2,6 +2,7 @@ from typing import Any, TextIO, cast
 from unittest.mock import MagicMock, Mock
 
 import pytest
+
 from inventory.manager import Inventory
 from inventory.product import Product
 

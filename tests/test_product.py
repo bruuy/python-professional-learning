@@ -1,6 +1,7 @@
 import sys
 
 import pytest
+
 from inventory.product import Product
 
 
@@ -23,3 +24,23 @@ def test_skip_demo() -> None:
 )  # jika kondisi false, jalankan test untuk pastikan versinya lebih dari 3.10
 def test_python_version_requirement() -> None:
     assert sys.version_info >= (3, 10)
+
+
+def test_product_set_stock(laptop: Product) -> None:
+    laptop.stock = 25
+
+    assert laptop.stock == 25
+
+
+def test_product_set_stock_negative(laptop: Product) -> None:
+    with pytest.raises(ValueError):
+        laptop.stock = -5
+
+    assert laptop.stock == 10
+
+
+def test_product_set_stock_reject_bool(laptop: Product) -> None:
+    with pytest.raises(TypeError):
+        laptop.stock = True
+
+    assert laptop.stock == 10
