@@ -44,3 +44,30 @@ def test_product_set_stock_reject_bool(laptop: Product) -> None:
         laptop.stock = True
 
     assert laptop.stock == 10
+
+
+def test_product_set_price(laptop: Product) -> None:
+    laptop.price = 9000000
+
+    assert laptop.price == 9000000
+
+
+def test_product_set_price_reject_bool(laptop: Product) -> None:
+    with pytest.raises(TypeError):
+        laptop.price = True
+
+    assert laptop.price == 8000000
+
+
+def test_product_set_price_negative(laptop: Product) -> None:
+    with pytest.raises(ValueError):
+        laptop.price = -5
+
+    assert laptop.price == 8000000
+
+
+def test_product_set_price_float(laptop: Product) -> None:
+    with pytest.raises(TypeError):
+        setattr(laptop, "price", 9.500)
+
+    assert laptop.price == 8000000
