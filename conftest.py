@@ -4,11 +4,15 @@ from typing import TextIO
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Session
 
-import api
 from api import app
+from database import database_url, get_db
 from inventory.manager import Inventory
 from inventory.product import Product
+from model import Base, ProductModel
 
 
 @pytest.fixture
@@ -45,14 +49,66 @@ def opened_file(tmp_path: Path) -> Generator[TextIO, None, None]:
 
 
 @pytest.fixture
-def client(monkeypatch: pytest.MonkeyPatch) -> Generator[TestClient, None, None]:
+def test_engine() -> Generator[Engine, None, None]:
+    test_url = database_url.set(database="inventory_test_db")
 
-    test_store = Inventory()
+    if test_url.database != "inventory_test_db":
+        raise RuntimeError("Test database configuration is invalid")
 
-    test_store.add_product(Product("Laptop", 8000000, 10))
-    test_store.add_product(Product("Mouse", 250000, 15))
+    engine = create_engine(test_url, echo=False)
 
-    monkeypatch.setattr(api, "store", test_store)
+    try:
+        Base.metadata.drop_all(bind=engine)
+        Base.metadata.create_all(bind=engine)
 
-    with TestClient(app) as test_client:
-        yield test_client
+        yield engine
+
+    finally:
+        Base.metadata.drop_all(bind=engine)
+        engine.dispose()
+
+
+@pytest.fixture
+def db_session(test_engine: Engine) -> Generator[Session, None, None]:
+    connection = test_engine.connect()
+    transaction = connection.begin()
+
+    session = Session(bind=connection, join_transaction_mode="create_savepoint")
+
+    try:
+        yield session
+    finally:
+        session.close()
+        transaction.rollback()
+        connection.close()
+
+
+@pytest.fixture
+def client(db_session: Session) -> Generator[TestClient, None, None]:
+    db_session.add_all(
+        [
+            ProductModel(
+                name="Laptop",
+                price=8000000,
+                stock=10,
+            ),
+            ProductModel(
+                name="Mouse",
+                price=250000,
+                stock=15,
+            ),
+        ]
+    )
+
+    db_session.flush()
+
+    def override_get_db() -> Generator[Session, None, None]:
+        yield db_session
+
+    app.dependency_overrides[get_db] = override_get_db
+
+    try:
+        with TestClient(app) as test_client:
+            yield test_client
+    finally:
+        app.dependency_overrides.pop(get_db, None)

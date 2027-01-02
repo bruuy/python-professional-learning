@@ -1,7 +1,13 @@
-from fastapi import FastAPI, HTTPException
+from typing import Annotated
 
+from fastapi import Depends, FastAPI, HTTPException
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from database import get_db
 from inventory.manager import Inventory
 from inventory.product import Product
+from model import ProductModel
 from schemas import ProductCreate, ProductPatch, ProductResponse, ProductUpdate
 
 app = FastAPI(title="Inventory Management API", version="1.0.0")
@@ -13,64 +19,54 @@ store.add_product(Product("Mouse", 250000, 15))
 
 
 @app.get("/products", response_model=list[ProductResponse])
-def get_product() -> list[dict[str, str | float]]:
-    return [
-        {
-            "name": product.name,
-            "price": product.price,
-            "stock": product.stock,
-            "internal_note": "Data Internal",
-        }
-        for product in store.products
-    ]
+def get_product(session: Annotated[Session, Depends(get_db)]) -> list[ProductModel]:
+    products = session.scalars(select(ProductModel).order_by(ProductModel.id)).all()
+    return list(products)
 
 
-@app.get("/products/{product_name}", response_model=ProductResponse)
-def get_product_by_name(product_name: str) -> ProductResponse:
-    product = store.find_product(product_name)
+@app.get("/products/{product_id}", response_model=ProductResponse)
+def get_product_by_id(
+    product_id: int, session: Annotated[Session, Depends(get_db)]
+) -> ProductModel:
+    product = session.get(ProductModel, product_id)
 
     if product is None:
         raise HTTPException(status_code=404, detail="Product not found")
 
-    return ProductResponse(
-        name=product.name,
-        price=product.price,
-        stock=product.stock,
-    )
+    return product
 
 
 @app.post("/products", response_model=ProductResponse, status_code=201)
-def create_product(data: ProductCreate) -> ProductResponse:
-    try:
-        product = Product(**data.model_dump())
-    except (ValueError, TypeError) as error:
-        raise HTTPException(
-            status_code=422,
-            detail=str(error),
-        ) from error
+def create_product(
+    data: ProductCreate, session: Annotated[Session, Depends(get_db)]
+) -> ProductModel:
+    product = ProductModel(**data.model_dump())
+    session.add(product)
+    session.commit()
 
-    store.add_product(product)
+    session.refresh(product)
 
-    return ProductResponse(
-        name=product.name,
-        price=product.price,
-        stock=product.stock,
-    )
+    return product
 
 
-@app.delete("/products/{product_name}", status_code=204)
-def delete_product(product_name: str) -> None:
-    product = store.find_product(product_name)
+@app.delete("/products/{product_id}", status_code=204)
+def delete_product(
+    product_id: int, session: Annotated[Session, Depends(get_db)]
+) -> None:
+    product = session.get(ProductModel, product_id)
 
     if product is None:
         raise HTTPException(status_code=404, detail="Product not found")
 
-    store.remove_product(product_name)
+    session.delete(product)
+    session.commit()
 
 
-@app.patch("/products/{product_name}", response_model=ProductResponse)
-def patch_product(product_name: str, data: ProductPatch) -> ProductResponse:
-    product = store.find_product(product_name)
+@app.patch("/products/{product_id}", response_model=ProductResponse)
+def patch_product(
+    product_id: int, data: ProductPatch, session: Annotated[Session, Depends(get_db)]
+) -> ProductModel:
+    product = session.get(ProductModel, product_id)
 
     if product is None:
         raise HTTPException(status_code=404, detail="Product not found")
@@ -83,31 +79,32 @@ def patch_product(product_name: str, data: ProductPatch) -> ProductResponse:
     if any(value is None for value in updates.values()):
         raise HTTPException(status_code=422, detail="Fields cannot be null")
 
-    if "name" in updates:
-        product.name = updates["name"]
+    for (
+        field,
+        value,
+    ) in updates.items():
+        setattr(product, field, value)
 
-    if "price" in updates:
-        product.price = updates["price"]
+    session.commit()
+    session.refresh(product)
 
-    if "stock" in updates:
-        product.stock = updates["stock"]
-
-    return ProductResponse(
-        name=product.name,
-        price=product.price,
-        stock=product.stock,
-    )
+    return product
 
 
-@app.put("/products/{product_name}", response_model=ProductResponse)
-def replace_product(product_name: str, data: ProductUpdate) -> ProductResponse:
-    replacement = Product(**data.model_dump())
+@app.put("/products/{product_id}", response_model=ProductResponse)
+def replace_product(
+    product_id: int, data: ProductUpdate, session: Annotated[Session, Depends(get_db)]
+) -> ProductModel:
+    product = session.get(ProductModel, product_id)
 
-    if not store.replace_product(product_name, replacement):
+    if product is None:
         raise HTTPException(status_code=404, detail="Product not found")
 
-    return ProductResponse(
-        name=replacement.name,
-        price=replacement.price,
-        stock=replacement.stock,
-    )
+    product.name = data.name
+    product.price = data.price
+    product.stock = data.stock
+
+    session.commit()
+    session.refresh(product)
+
+    return product

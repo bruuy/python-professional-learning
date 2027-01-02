@@ -16,3 +16,5 @@ htmlcov/
 # development tools
 .ruff_cache/
 .mypy_cache/
+
+.env
